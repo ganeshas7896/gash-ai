@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f14">
+  <title>Gash AI</title>
+  <link rel="stylesheet" href="./gash.css">
+</head>
+<body>
+  <div class="g" data-theme="dark" data-s="idle">
+    <header>
+      <div class="brand"><i class="dot"></i>Gash AI</div>
+      <span class="chip" id="chip"></span>
+      <button id="th" aria-label="Switch light or dark theme">
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </header>
+    <main>
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <div id="st" role="status" aria-live="polite">Tap the mic to talk</div>
+      <div id="you"></div>
+      <p id="cap">Hi, I'm Gash. Ask me anything.</p>
+    </main>
+    <footer>
+      <button id="mic" aria-label="Start talking">
+        <svg viewBox="0 0 24 24">
+          <g class="i-mic"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g>
+          <rect class="i-stop" x="7" y="7" width="10" height="10" rx="2.5"/>
+          <g class="i-dots"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></g>
+        </svg>
+      </button>
+      <small>Space to talk · Esc to stop</small>
+    </footer>
+    <div id="toast" role="alert"></div>
+  </div>
+  <script type="module">
+    import { mountStandalone } from "./gash.js";
+
+    let app;
+    app = mountStandalone(document, async (event, payload) => {
+      if (event !== "request") return;
+      try {
+        const response = await fetch("./api.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const reply = await response.json();
+        app.update({
+          voice: reply.voice || "default",
+          note: reply.voice_error || "",
+          reply: { ...reply, id: reply.id || payload.id },
+        });
+      } catch {
+        app.update({
+          voice: "default",
+          note: "",
+          reply: {
+            id: payload.id,
+            user: "",
+            text: "",
+            audio: "",
+            error: "server_error",
+            message: "Could not reach the PHP API. Check the site connection and server configuration.",
+          },
+        });
+      }
+    });
+  </script>
+</body>
+</html>

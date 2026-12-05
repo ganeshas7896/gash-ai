@@ -1,0 +1,5 @@
+streamlit>=1.51
+groq
+python-dotenv
+gTTS
+requests
